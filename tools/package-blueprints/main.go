@@ -35,6 +35,7 @@ const (
 var allowedFunctions = template.FuncMap{
 	"default":  stub,
 	"fail":     stub,
+	"list":     stub,
 	"quote":    stub,
 	"required": stub,
 	"toJson":   stub,
