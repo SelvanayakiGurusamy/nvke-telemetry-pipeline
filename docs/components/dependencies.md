@@ -137,7 +137,7 @@ blackbox-exporter:
   enabled: true
 ```
 
-The bundled chart is pinned to 11.20.2, which installs blackbox_exporter 0.29.1.
+The bundled chart is pinned to 11.21.2, which installs blackbox_exporter 0.29.1.
 NKTP names it `nktp-blackbox-exporter`, runs 2 replicas with `RuntimeDefault`
 seccomp and small resource limits, and enables its self-monitoring
 ServiceMonitor. Its image reads `global.imageRegistry`. Other settings pass

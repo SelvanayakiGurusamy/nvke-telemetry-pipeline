@@ -493,10 +493,10 @@ When `global.clusterName` is empty, the value is `unknown`.
 
 | Chart | Version | Installs | Enabled by default | Values key |
 | --- | --- | --- | --- | --- |
-| opentelemetry-kube-stack | 0.27.0 | OpenTelemetry Operator and CRDs | Yes | `opentelemetry-kube-stack` |
+| opentelemetry-kube-stack | 0.28.0 | OpenTelemetry Operator and CRDs | Yes | `opentelemetry-kube-stack` |
 | prometheus-node-exporter | 4.56.1 | node-exporter | Yes | `node-exporter` |
 | metrics-server | 3.14.0 | Kubernetes resource metrics API | No | `metrics-server` |
-| prometheus-blackbox-exporter | 11.20.2 | blackbox_exporter | No | `blackbox-exporter` |
+| prometheus-blackbox-exporter | 11.21.2 | blackbox_exporter | No | `blackbox-exporter` |
 
 <!-- END CHART DEPENDENCIES -->
 
