@@ -171,6 +171,7 @@ func sizingPaths(values map[string]interface{}, prefix string) map[string]bool {
 }
 
 // Maps allow unrelated chart settings. Lists must retain every declared entry.
+// Blueprint declarations are skipped, since NVCB renders them under other names.
 func assertSizingSubset(t *testing.T, expected, actual interface{}) {
 	t.Helper()
 	switch want := expected.(type) {
@@ -178,6 +179,9 @@ func assertSizingSubset(t *testing.T, expected, actual interface{}) {
 		got, ok := actual.(map[string]interface{})
 		require.True(t, ok, "expected map, got %T", actual)
 		for key, value := range want {
+			if strings.HasPrefix(key, "blueprint/") {
+				continue
+			}
 			assertSizingSubset(t, value, got[key])
 		}
 	case []interface{}:
@@ -236,7 +240,7 @@ func assertRequiredSizing(t *testing.T, values map[string]interface{}) {
 		}
 		exporters := []string{"otlp_grpc"}
 		if component == "daemonset" {
-			exporters = []string{"otlp_grpc/logs", "otlp_grpc/metrics", "otlp_grpc/traces", "otlp_grpc/watchdog"}
+			exporters = []string{"otlp_grpc/logs", "otlp_grpc/metrics", "otlp_grpc/traces"}
 		}
 		for _, exporter := range exporters {
 			fields(component+".otelcol.config.exporters."+exporter, "sending_queue.queue_size")

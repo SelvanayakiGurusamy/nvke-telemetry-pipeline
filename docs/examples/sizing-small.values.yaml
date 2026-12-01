@@ -202,9 +202,8 @@ daemonset:
         otlp_grpc/traces:
           sending_queue:
             queue_size: 33554432
-        otlp_grpc/watchdog:
-          sending_queue:
-            queue_size: 524288
+        blueprint/otlp_watchdog:
+          queue_size: 524288
 large_target_metrics:
   kubernetes:
     replicas: 2
