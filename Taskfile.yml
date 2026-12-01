@@ -123,6 +123,13 @@ tasks:
     cmds:
       - go run ./package-blueprints -check
 
+  docs:release:
+    desc: "Preview the image table and documentation updates; pass -- -write to apply"
+    dir: tools
+    deps: [chart:deps]
+    cmds:
+      - go run ./release-docs {{.CLI_ARGS}}
+
   license:check:
     desc: Run the SPDX header and third-party notices checks that CI runs on every pull request
     cmds:
