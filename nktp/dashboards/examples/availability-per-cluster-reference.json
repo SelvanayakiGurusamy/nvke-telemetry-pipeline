@@ -51,7 +51,7 @@
         },
         "options": {
           "mode": "markdown",
-          "content": "### Assumptions\n- Every queried series has a `k8s_cluster_name` label. Select one or more clusters with the variable above.\n- **Capacity availability** is GPU node and allocatable-GPU inventory (raw counts).\n- **Service availability** is Kubernetes API success from `apiserver_request_total`. Errors are HTTP 5xx and 429. The **availability target** variable is a policy choice used only for burn-rate and error-budget panels; observed error rates do not depend on it.\n\n### Metric dependencies\n- **kube-state-metrics:** node capacity, readiness, scheduling, conditions, and GPU Operator pod health\n- **node_exporter:** reboot and network metrics\n\n### Extra installs (panels stay empty without them)\n- **NVIDIA GPU Operator and DCGM Exporter:** GPU model, temperature, utilization, power, thermal, clock-throttle, XID, and `gpu_operator_nodes_upgrades_*`. Not part of this chart. See [NVIDIA/gpu-operator](https://github.com/NVIDIA/gpu-operator).\n- **kube-apiserver request metrics:** `apiserver_request_total` with a `k8s_cluster_name` label. NKTP does not scrape the API server by default; you must scrape kube-apiserver (or an equivalent control-plane job) and keep the `k8s_cluster_name` label.\n- **NVSentinel Janitor:** reboot and GPU-reset count/latency metrics (`janitor_actions_count`, `janitor_action_mttr_seconds`, `gpu_reset_*`). See [NVIDIA/NVSentinel](https://github.com/NVIDIA/NVSentinel).\n\nMissing optional dependencies leave their corresponding panels empty."
+          "content": "### Assumptions\n- Every queried series has a `k8s_cluster_name` label. Select one or more clusters with the variable above.\n- **Capacity availability** is GPU node and allocatable-GPU inventory (raw counts).\n- **MIG:** GPU node counts include nodes whose GPUs are MIG-partitioned with `mig.strategy=mixed`. GPU counts stay in whole GPUs; MIG instances are counted by profile in their own panel. With `mig.strategy=single`, each MIG instance is reported as `nvidia.com/gpu` and counted as a GPU.\n- **Service availability** is Kubernetes API success from `apiserver_request_total`. Errors are HTTP 5xx and 429. The **availability target** variable is a policy choice used only for burn-rate and error-budget panels; observed error rates do not depend on it.\n\n### Metric dependencies\n- **kube-state-metrics:** node capacity, readiness, scheduling, conditions, and GPU Operator pod health\n- **node_exporter:** reboot and network metrics\n\n### Extra installs (panels stay empty without them)\n- **NVIDIA GPU Operator and DCGM Exporter:** GPU model, temperature, utilization (including MIG instances), power, thermal, clock-throttle, XID, and `gpu_operator_nodes_upgrades_*`. Not part of this chart. See [NVIDIA/gpu-operator](https://github.com/NVIDIA/gpu-operator).\n- **kube-apiserver request metrics:** `apiserver_request_total` with a `k8s_cluster_name` label. NKTP does not scrape the API server by default; you must scrape kube-apiserver (or an equivalent control-plane job) and keep the `k8s_cluster_name` label.\n- **NVSentinel Janitor:** reboot and GPU-reset count/latency metrics (`janitor_actions_count`, `janitor_action_mttr_seconds`, `gpu_reset_*`). See [NVIDIA/NVSentinel](https://github.com/NVIDIA/NVSentinel).\n\nMissing optional dependencies leave their corresponding panels empty."
         }
       },
       {
@@ -124,7 +124,7 @@
         "id": 3,
         "type": "stat",
         "title": "GPU nodes",
-        "description": "",
+        "description": "Nodes with capacity for whole GPUs (nvidia.com/gpu), passthrough GPUs (nvidia.com/pgpu) or MIG instances (nvidia.com/mig-*).",
         "gridPos": {
           "x": 4,
           "y": 15,
@@ -138,7 +138,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count(group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu\",k8s_cluster_name=~\"$cluster\"} > 0)) or vector(0)",
+            "expr": "count(group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu|nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"} > 0)) or vector(0)",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false
@@ -176,7 +176,7 @@
         "id": 4,
         "type": "stat",
         "title": "Ready schedulable GPU nodes",
-        "description": "",
+        "description": "GPU nodes, including MIG-partitioned nodes, that are Ready and not cordoned.",
         "gridPos": {
           "x": 8,
           "y": 15,
@@ -190,7 +190,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count((group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu\",k8s_cluster_name=~\"$cluster\"} > 0)) and on (k8s_cluster_name,node) (kube_node_status_condition{k8s_cluster_name=~\"$cluster\",condition=\"Ready\",status=\"true\"} == 1) unless on (k8s_cluster_name,node) (kube_node_spec_unschedulable{k8s_cluster_name=~\"$cluster\"} == 1)) or vector(0)",
+            "expr": "count((group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu|nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"} > 0)) and on (k8s_cluster_name,node) (kube_node_status_condition{k8s_cluster_name=~\"$cluster\",condition=\"Ready\",status=\"true\"} == 1) unless on (k8s_cluster_name,node) (kube_node_spec_unschedulable{k8s_cluster_name=~\"$cluster\"} == 1)) or vector(0)",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false
@@ -228,7 +228,7 @@
         "id": 5,
         "type": "stat",
         "title": "NotReady GPU nodes",
-        "description": "",
+        "description": "GPU nodes, including MIG-partitioned nodes, that are not Ready.",
         "gridPos": {
           "x": 12,
           "y": 15,
@@ -242,7 +242,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count((group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu\",k8s_cluster_name=~\"$cluster\"} > 0)) unless on (k8s_cluster_name,node) (kube_node_status_condition{k8s_cluster_name=~\"$cluster\",condition=\"Ready\",status=\"true\"} == 1)) or vector(0)",
+            "expr": "count((group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu|nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"} > 0)) unless on (k8s_cluster_name,node) (kube_node_status_condition{k8s_cluster_name=~\"$cluster\",condition=\"Ready\",status=\"true\"} == 1)) or vector(0)",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false
@@ -280,7 +280,7 @@
         "id": 6,
         "type": "stat",
         "title": "Cordoned GPU nodes",
-        "description": "",
+        "description": "GPU nodes, including MIG-partitioned nodes, that are cordoned.",
         "gridPos": {
           "x": 16,
           "y": 15,
@@ -294,7 +294,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count((group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu\",k8s_cluster_name=~\"$cluster\"} > 0)) and on (k8s_cluster_name,node) (kube_node_spec_unschedulable{k8s_cluster_name=~\"$cluster\"} == 1)) or vector(0)",
+            "expr": "count((group by (k8s_cluster_name, node) (kube_node_status_capacity{resource=~\"nvidia_com_gpu|nvidia_com_pgpu|nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"} > 0)) and on (k8s_cluster_name,node) (kube_node_spec_unschedulable{k8s_cluster_name=~\"$cluster\"} == 1)) or vector(0)",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false
@@ -332,7 +332,7 @@
         "id": 7,
         "type": "stat",
         "title": "Total GPUs",
-        "description": "",
+        "description": "Whole GPUs in node capacity (nvidia.com/gpu and nvidia.com/pgpu). GPUs partitioned with mig.strategy=mixed are not counted here; see MIG instances by profile. With mig.strategy=single, each MIG instance is reported as nvidia.com/gpu and counted as a GPU.",
         "gridPos": {
           "x": 20,
           "y": 15,
@@ -384,7 +384,7 @@
         "id": 8,
         "type": "stat",
         "title": "Allocatable GPUs",
-        "description": "",
+        "description": "Allocatable whole GPUs on Ready, schedulable GPU nodes. GPUs partitioned with mig.strategy=mixed are not counted here; see MIG instances by profile. With mig.strategy=single, each MIG instance is reported as nvidia.com/gpu and counted as a GPU.",
         "gridPos": {
           "x": 0,
           "y": 21,
@@ -492,7 +492,7 @@
         "gridPos": {
           "x": 12,
           "y": 21,
-          "w": 12,
+          "w": 6,
           "h": 6
         },
         "datasource": {
@@ -528,6 +528,79 @@
           "cellHeight": "sm",
           "showHeader": true
         }
+      },
+      {
+        "id": 55,
+        "type": "table",
+        "title": "MIG instances by profile",
+        "description": "MIG instances by profile, for nodes using mig.strategy=mixed (nvidia.com/mig-<profile> resources). Capacity covers all nodes; Allocatable, like Allocatable GPUs, only Ready, schedulable nodes.",
+        "gridPos": {
+          "x": 18,
+          "y": 21,
+          "w": 6,
+          "h": 6
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "(sum by (k8s_cluster_name,resource) (kube_node_status_capacity{resource=~\"nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"}) > 0)",
+            "legendFormat": "{{k8s_cluster_name}}",
+            "instant": true,
+            "range": false,
+            "format": "table"
+          },
+          {
+            "refId": "B",
+            "expr": "(sum by (k8s_cluster_name,resource) (kube_node_status_allocatable{resource=~\"nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"} and on (k8s_cluster_name,node) (kube_node_status_condition{k8s_cluster_name=~\"$cluster\",condition=\"Ready\",status=\"true\"} == 1) unless on (k8s_cluster_name,node) (kube_node_spec_unschedulable{k8s_cluster_name=~\"$cluster\"} == 1)) or 0 * (sum by (k8s_cluster_name,resource) (kube_node_status_capacity{resource=~\"nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"}) > 0)) and (sum by (k8s_cluster_name,resource) (kube_node_status_capacity{resource=~\"nvidia_com_mig_.+\",k8s_cluster_name=~\"$cluster\"}) > 0)",
+            "legendFormat": "{{k8s_cluster_name}}",
+            "instant": true,
+            "range": false,
+            "format": "table"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "cellHeight": "sm",
+          "showHeader": true
+        },
+        "transformations": [
+          {
+            "id": "merge",
+            "options": {}
+          },
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "Time": true
+              },
+              "renameByName": {
+                "k8s_cluster_name": "Cluster",
+                "resource": "Profile",
+                "Value #A": "Capacity",
+                "Value #B": "Allocatable"
+              }
+            }
+          }
+        ]
       },
       {
         "id": 11,
@@ -1008,7 +1081,7 @@
         "id": 22,
         "type": "timeseries",
         "title": "GPU utilization",
-        "description": "",
+        "description": "Whole GPUs only. DCGM Exporter reports no DCGM_FI_DEV_GPU_UTIL for a GPU in MIG mode; see MIG instance utilization.",
         "gridPos": {
           "x": 16,
           "y": 49,
@@ -1065,7 +1138,7 @@
         "gridPos": {
           "x": 0,
           "y": 56,
-          "w": 24,
+          "w": 12,
           "h": 7
         },
         "datasource": {
@@ -1094,6 +1167,59 @@
               ]
             },
             "unit": "watt"
+          },
+          "overrides": []
+        },
+        "options": {
+          "legend": {
+            "displayMode": "list",
+            "placement": "bottom",
+            "showLegend": true
+          },
+          "tooltip": {
+            "mode": "multi",
+            "sort": "desc"
+          }
+        }
+      },
+      {
+        "id": 56,
+        "type": "timeseries",
+        "title": "MIG instance utilization",
+        "description": "Graphics engine activity of each MIG instance (DCGM_FI_PROF_GR_ENGINE_ACTIVE, as a percentage). Only series with a GPU_I_ID label, so whole GPUs are not repeated here. Requires the field in the DCGM Exporter counters.",
+        "gridPos": {
+          "x": 12,
+          "y": 56,
+          "w": 12,
+          "h": 7
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "100 * DCGM_FI_PROF_GR_ENGINE_ACTIVE{k8s_cluster_name=~\"$cluster\",GPU_I_ID!=\"\"}",
+            "legendFormat": "{{k8s_cluster_name}} / {{Hostname}} / GPU {{gpu}} / {{GPU_I_PROFILE}} ({{GPU_I_ID}})",
+            "instant": false,
+            "range": true
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "min": 0,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {
+                  "color": "green",
+                  "value": null
+                }
+              ]
+            },
+            "unit": "percent",
+            "max": 100
           },
           "overrides": []
         },
