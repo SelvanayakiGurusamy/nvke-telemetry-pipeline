@@ -851,7 +851,7 @@
         "id": 17,
         "type": "table",
         "title": "GPU temperature",
-        "description": "",
+        "description": "On a MIG GPU, DCGM Exporter repeats this device-level reading once per MIG instance; those series are collapsed to one per physical GPU (max).",
         "gridPos": {
           "x": 0,
           "y": 42,
@@ -865,7 +865,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "topk(1000, DCGM_FI_DEV_GPU_TEMP{k8s_cluster_name=~\"$cluster\"})",
+            "expr": "topk(1000, (DCGM_FI_DEV_GPU_TEMP{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (DCGM_FI_DEV_GPU_TEMP{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})))",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -905,7 +905,7 @@
         "id": 18,
         "type": "piechart",
         "title": "XID errors",
-        "description": "",
+        "description": "On a MIG GPU, DCGM Exporter repeats this device-level reading once per MIG instance; those series are collapsed to one per physical GPU (max).",
         "gridPos": {
           "x": 8,
           "y": 42,
@@ -919,7 +919,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count by (k8s_cluster_name,err_code) (DCGM_FI_DEV_XID_ERRORS{k8s_cluster_name=~\"$cluster\"} > 0)",
+            "expr": "count by (k8s_cluster_name,err_code) ((DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) > 0)",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": false,
             "range": true
@@ -945,7 +945,7 @@
         "id": 19,
         "type": "table",
         "title": "Non-application XID errors",
-        "description": "",
+        "description": "On a MIG GPU, DCGM Exporter repeats this device-level reading once per MIG instance; those series are collapsed to one per physical GPU (max).",
         "gridPos": {
           "x": 16,
           "y": 42,
@@ -959,7 +959,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count by (k8s_cluster_name,Hostname,err_msg,err_code) (DCGM_FI_DEV_XID_ERRORS{k8s_cluster_name=~\"$cluster\"} > 0 and ignoring(instance) (DCGM_FI_DEV_XID_ERRORS != 43 and DCGM_FI_DEV_XID_ERRORS != 109 and DCGM_FI_DEV_XID_ERRORS != 31))",
+            "expr": "count by (k8s_cluster_name,Hostname,err_msg,err_code) ((DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) > 0 and ignoring(instance) ((DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\"} or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\"})) != 43 != 109 != 31))",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -990,7 +990,7 @@
         "id": 20,
         "type": "table",
         "title": "Top GPU thermal throttles",
-        "description": "",
+        "description": "On a MIG GPU, DCGM Exporter repeats this device-level reading once per MIG instance; those series are collapsed to one per physical GPU (max).",
         "gridPos": {
           "x": 0,
           "y": 49,
@@ -1004,7 +1004,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "topk(10, increase(DCGM_FI_DEV_THERMAL_VIOLATION{k8s_cluster_name=~\"$cluster\"}[$__range]) / 3.6e9) > 0",
+            "expr": "topk(10, (increase(DCGM_FI_DEV_THERMAL_VIOLATION{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"}[$__range]) or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (increase(DCGM_FI_DEV_THERMAL_VIOLATION{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"}[$__range]))) / 3.6e9) > 0",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -1036,7 +1036,7 @@
         "id": 21,
         "type": "table",
         "title": "Clock throttle reasons",
-        "description": "",
+        "description": "On a MIG GPU, DCGM Exporter repeats this device-level reading once per MIG instance; those series are collapsed to one per physical GPU (max).",
         "gridPos": {
           "x": 8,
           "y": 49,
@@ -1050,7 +1050,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{k8s_cluster_name=~\"$cluster\"} != 0 and DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{k8s_cluster_name=~\"$cluster\"} != 1",
+            "expr": "(DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (DCGM_FI_DEV_CLOCK_THROTTLE_REASONS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) != 0 != 1",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -1134,7 +1134,7 @@
         "id": 23,
         "type": "timeseries",
         "title": "GPU power consumption",
-        "description": "",
+        "description": "On a MIG GPU, DCGM Exporter repeats this device-level reading once per MIG instance; those series are collapsed to one per physical GPU (max).",
         "gridPos": {
           "x": 0,
           "y": 56,
@@ -1148,7 +1148,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "DCGM_FI_DEV_POWER_USAGE{k8s_cluster_name=~\"$cluster\"}",
+            "expr": "(DCGM_FI_DEV_POWER_USAGE{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, pod, namespace, container) (DCGM_FI_DEV_POWER_USAGE{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"}))",
             "legendFormat": "{{k8s_cluster_name}} / {{Hostname}} / GPU {{gpu}}",
             "instant": false,
             "range": true
