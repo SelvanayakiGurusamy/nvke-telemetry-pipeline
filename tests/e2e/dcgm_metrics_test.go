@@ -105,8 +105,10 @@ func TestDCGMMetrics(t *testing.T) {
 			client, err := coreclient.NewForConfig(c.Client().RESTConfig())
 			require.NoError(t, err, "creating the Service proxy client")
 			// The ServiceMonitor's target labels rename conflicting workload labels.
-			query := fmt.Sprintf(`DCGM_FI_DEV_GPU_UTIL{exported_namespace=%q,exported_pod=%q,exported_container="cuda"} >= 0`,
-				namespace, pod.Name)
+			// DCGM Exporter 4.9.0 renamed DCGM_FI_DEV_GPU_UTIL to
+			// DCGM_FI_DEV_GPU_UTIL_RATIO; either name satisfies the query.
+			selector := fmt.Sprintf(`{exported_namespace=%q,exported_pod=%q,exported_container="cuda"}`, namespace, pod.Name)
+			query := "(DCGM_FI_DEV_GPU_UTIL_RATIO" + selector + " or DCGM_FI_DEV_GPU_UTIL" + selector + ") >= 0"
 			var got []string
 			var lastErr error
 			err = wait.For(func(ctx context.Context) (bool, error) {

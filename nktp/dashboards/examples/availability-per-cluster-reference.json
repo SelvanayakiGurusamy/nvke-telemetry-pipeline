@@ -502,7 +502,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "group by (k8s_cluster_name,modelName) (DCGM_FI_DEV_GPU_TEMP{k8s_cluster_name=~\"$cluster\"})",
+            "expr": "group by (k8s_cluster_name,modelName) (DCGM_FI_DEV_GPU_TEMP_CELSIUS{k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_GPU_TEMP{k8s_cluster_name=~\"$cluster\"})",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -865,7 +865,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "topk(1000, (DCGM_FI_DEV_GPU_TEMP{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_GPU_TEMP{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})))",
+            "expr": "topk(1000, ((DCGM_FI_DEV_GPU_TEMP_CELSIUS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_GPU_TEMP{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"}) or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_GPU_TEMP_CELSIUS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_GPU_TEMP{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})))",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -919,7 +919,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count by (k8s_cluster_name,err_code) ((DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) > 0)",
+            "expr": "count by (k8s_cluster_name,err_code) (((DCGM_FI_DEV_XID_ERROR{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"}) or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_XID_ERROR{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) > 0)",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": false,
             "range": true
@@ -959,7 +959,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "count by (k8s_cluster_name,hostname,err_msg,err_code) (label_replace((DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) > 0 and ignoring(instance) ((DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\"} or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\"})) != 43 != 109 != 31), \"hostname\", \"$1\", \"Hostname\", \"(.+)\"))",
+            "expr": "count by (k8s_cluster_name,hostname,err_msg,err_code) (label_replace(((DCGM_FI_DEV_XID_ERROR{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"}) or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_XID_ERROR{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"})) > 0 and ignoring(instance) (((DCGM_FI_DEV_XID_ERROR{GPU_I_ID=\"\"} or DCGM_FI_DEV_XID_ERRORS{GPU_I_ID=\"\"}) or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_XID_ERROR{GPU_I_ID!=\"\"} or DCGM_FI_DEV_XID_ERRORS{GPU_I_ID!=\"\"})) != 43 != 109 != 31), \"hostname\", \"$1\", \"Hostname\", \"(.+)\"))",
             "legendFormat": "{{k8s_cluster_name}}",
             "instant": true,
             "range": false,
@@ -1081,7 +1081,7 @@
         "id": 22,
         "type": "timeseries",
         "title": "GPU utilization",
-        "description": "Whole GPUs only. DCGM Exporter reports no DCGM_FI_DEV_GPU_UTIL for a GPU in MIG mode; see MIG instance utilization.",
+        "description": "Whole GPUs only. DCGM Exporter reports no GPU utilization (DCGM_FI_DEV_GPU_UTIL_RATIO, or DCGM_FI_DEV_GPU_UTIL before Exporter 4.9.0) for a GPU in MIG mode; see MIG instance utilization.",
         "gridPos": {
           "x": 16,
           "y": 49,
@@ -1095,7 +1095,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "label_replace(DCGM_FI_DEV_GPU_UTIL{k8s_cluster_name=~\"$cluster\"}, \"hostname\", \"$1\", \"Hostname\", \"(.+)\")",
+            "expr": "label_replace((100 * DCGM_FI_DEV_GPU_UTIL_RATIO{k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_GPU_UTIL{k8s_cluster_name=~\"$cluster\"}), \"hostname\", \"$1\", \"Hostname\", \"(.+)\")",
             "legendFormat": "{{k8s_cluster_name}} / {{hostname}} / GPU {{gpu}}",
             "instant": false,
             "range": true
@@ -1148,7 +1148,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "label_replace(DCGM_FI_DEV_POWER_USAGE{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_POWER_USAGE{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"}), \"hostname\", \"$1\", \"Hostname\", \"(.+)\")",
+            "expr": "label_replace((DCGM_FI_DEV_BOARD_POWER_WATTS{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_POWER_USAGE{GPU_I_ID=\"\",k8s_cluster_name=~\"$cluster\"}) or max without (GPU_I_ID, GPU_I_PROFILE, GPU_CI_ID, pod, namespace, container) (DCGM_FI_DEV_BOARD_POWER_WATTS{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"} or DCGM_FI_DEV_POWER_USAGE{GPU_I_ID!=\"\",k8s_cluster_name=~\"$cluster\"}), \"hostname\", \"$1\", \"Hostname\", \"(.+)\")",
             "legendFormat": "{{k8s_cluster_name}} / {{hostname}} / GPU {{gpu}}",
             "instant": false,
             "range": true
@@ -1186,7 +1186,7 @@
         "id": 56,
         "type": "timeseries",
         "title": "MIG instance utilization",
-        "description": "Graphics engine activity of each MIG instance (DCGM_FI_PROF_GR_ENGINE_ACTIVE, as a percentage). Only series with a GPU_I_ID label, so whole GPUs are not repeated here. Requires the field in the DCGM Exporter counters.",
+        "description": "Graphics engine activity of each MIG instance (DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO, or DCGM_FI_PROF_GR_ENGINE_ACTIVE before Exporter 4.9.0, as a percentage). Only series with a GPU_I_ID label, so whole GPUs are not repeated here. Requires the field in the DCGM Exporter counters.",
         "gridPos": {
           "x": 12,
           "y": 56,
@@ -1200,7 +1200,7 @@
         "targets": [
           {
             "refId": "A",
-            "expr": "100 * label_replace(DCGM_FI_PROF_GR_ENGINE_ACTIVE{k8s_cluster_name=~\"$cluster\",GPU_I_ID!=\"\"}, \"hostname\", \"$1\", \"Hostname\", \"(.+)\")",
+            "expr": "100 * label_replace((DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO{k8s_cluster_name=~\"$cluster\",GPU_I_ID!=\"\"} or DCGM_FI_PROF_GR_ENGINE_ACTIVE{k8s_cluster_name=~\"$cluster\",GPU_I_ID!=\"\"}), \"hostname\", \"$1\", \"Hostname\", \"(.+)\")",
             "legendFormat": "{{k8s_cluster_name}} / {{hostname}} / GPU {{gpu}} / {{GPU_I_PROFILE}} ({{GPU_I_ID}})",
             "instant": false,
             "range": true
