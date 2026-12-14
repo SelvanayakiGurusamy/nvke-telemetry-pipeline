@@ -168,12 +168,19 @@ metrics-server:
 
 See the [bundled dependency and image inventory](../../nktp/README.md#bundled-dependencies)
 for the current chart and image versions. Enabling the bundled metrics-server
-requires Kubernetes 1.34+; see the [upstream compatibility matrix](https://github.com/kubernetes-sigs/metrics-server/blob/v0.9.0/README.md#compatibility-matrix).
+requires Kubernetes 1.34+; see the [upstream compatibility matrix](https://github.com/kubernetes-sigs/metrics-server/blob/v0.9.1/README.md#compatibility-matrix).
 
-Settings pass through under `metrics-server` using the upstream chart's own values, none
-of which NKTP overrides. See the [chart's values reference](https://github.com/kubernetes-sigs/metrics-server/blob/metrics-server-helm-chart-3.14.0/charts/metrics-server/README.md)
+Settings pass through under `metrics-server` using the upstream chart's own values. See
+the [chart's values reference](https://github.com/kubernetes-sigs/metrics-server/blob/metrics-server-helm-chart-3.14.0/charts/metrics-server/README.md)
 for what is configurable, including the TLS defaults for the APIService and for kubelet
-certificate verification.
+certificate verification. NKTP overrides two of them:
+
+- `image.tag` is `v0.9.1`, which rebuilds the chart's default v0.9.0 with a newer Go
+  release.
+- `args` is `[--disable-http2-serving]`, so metrics-server serves the aggregated API over
+  HTTP/1.1 only. The chart appends `args` to its own default arguments, but Helm replaces
+  the list as a whole, so any `args` override must list `--disable-http2-serving` again
+  to keep it.
 
 By default, metrics-server verifies each kubelet's serving certificate. The certificate
 must be signed by a CA that metrics-server trusts and include a subject alternative
@@ -194,10 +201,12 @@ For local testing on Kind only, add this override to your installation values:
 metrics-server:
   enabled: true
   args:
+    - --disable-http2-serving
     - --kubelet-insecure-tls
 ```
 
 `--kubelet-insecure-tls` disables verification of kubelet serving certificates. Do not
-use it in production. This testing override leaves NKTP's defaults unchanged and is
-separate from `metrics-server.apiService.insecureSkipTLSVerify`, which controls the
-Kubernetes API server's verification of metrics-server's own serving certificate.
+use it in production. The override repeats `--disable-http2-serving` because it replaces
+NKTP's `args` list. `--kubelet-insecure-tls` is separate from
+`metrics-server.apiService.insecureSkipTLSVerify`, which controls the Kubernetes API
+server's verification of metrics-server's own serving certificate.

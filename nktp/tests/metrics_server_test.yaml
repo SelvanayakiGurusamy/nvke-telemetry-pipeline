@@ -46,6 +46,23 @@ tests:
           path: spec.template.spec.containers[0].ports[0].containerPort
           value: 10250
 
+  - it: runs metrics-server v0.9.1 with HTTP/2 serving disabled when enabled
+    set:
+      metrics-server:
+        enabled: true
+    template: charts/metrics-server/templates/deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: registry.k8s.io/metrics-server/metrics-server:v0.9.1
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --disable-http2-serving
+      # NKTP's args append to the chart's defaultArgs rather than replacing them.
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --kubelet-use-node-status-port
+
   - it: registers the aggregated resource metrics API when enabled
     set:
       metrics-server:
@@ -121,3 +138,7 @@ tests:
       - contains:
           path: spec.template.spec.containers[0].args
           content: --kubelet-use-node-status-port
+      # An args override replaces NKTP's list, including --disable-http2-serving.
+      - notContains:
+          path: spec.template.spec.containers[0].args
+          content: --disable-http2-serving

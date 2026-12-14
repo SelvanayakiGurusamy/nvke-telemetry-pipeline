@@ -526,7 +526,7 @@ The table explains when each image runs; Helm test images are excluded.
 | `quay.io/prometheus/node-exporter:v1.13.1` | Runs only when `node-exporter.enabled=true` |
 | `registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.21.0` | Runs only when `kube-state-metrics.enabled=true` |
 | `registry.k8s.io/kubectl:v1.35.11` | Runs before install or upgrade; Runs before uninstall; Runs during Helm hooks: post-delete |
-| `registry.k8s.io/metrics-server/metrics-server:v0.9.0` | Runs only when `metrics-server.enabled=true` |
+| `registry.k8s.io/metrics-server/metrics-server:v0.9.1` | Runs only when `metrics-server.enabled=true` |
 
 <!-- END IMAGE INVENTORY -->
 

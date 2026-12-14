@@ -4495,6 +4495,13 @@ node-exporter:
 # via other mechanisms in many clusters.
 metrics-server:
   enabled: false
+  # The chart's default, v0.9.0, is built with an older Go release; v0.9.1 rebuilds it
+  # with Go 1.26.10. Remove this once the chart's default is v0.9.1 or later.
+  image:
+    tag: v0.9.1
+  # Serve only HTTP/1.1. Setting args replaces this list, so keep the flag in any override.
+  args:
+    - --disable-http2-serving
 
 # Probes HTTP, TCP, DNS, gRPC and ICMP endpoints for Probe resources. Disabled by
 # default. Probe targets have no node, so the nodeless_metrics pool scrapes
