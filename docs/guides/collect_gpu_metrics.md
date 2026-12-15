@@ -74,7 +74,7 @@ default in both exporter versions:
 
 | What it tells you | 4.9.0 and later | Before 4.9.0 |
 | --- | --- | --- |
-| Share of time the GPU was busy | `DCGM_FI_DEV_GPU_UTIL_RATIO` (0 to 1) | `DCGM_FI_DEV_GPU_UTIL` (percent) |
+| Share of time the GPU was busy | `DCGM_FI_DEV_GPU_UTIL_RATIO` (0 to 1 for a GPU; can be above 1 for a pod) | `DCGM_FI_DEV_GPU_UTIL` (percent) |
 | Share of time the graphics engine was active. Also reported for each MIG instance | `DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO` (0 to 1) | `DCGM_FI_PROF_GR_ENGINE_ACTIVE` (0 to 1) |
 | GPU memory in use | `DCGM_FI_DEV_FB_USED_BYTES` (bytes) | `DCGM_FI_DEV_FB_USED` (MiB) |
 | GPU temperature | `DCGM_FI_DEV_GPU_TEMP_CELSIUS` (°C) | `DCGM_FI_DEV_GPU_TEMP` (°C) |
@@ -125,6 +125,11 @@ avg by (exported_namespace, exported_pod) (
     or DCGM_FI_DEV_GPU_UTIL{exported_pod!=""}
 )
 ```
+
+From DCGM Exporter 4.9.0, a pod's GPU utilization and GPU memory series add up
+the use of each process in the pod, under both the new and the old names. A
+pod's utilization can therefore be above 100 percent, while a GPU's stays at or
+below it.
 
 ## Connect NVSentinel
 
