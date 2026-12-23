@@ -9,6 +9,11 @@ This guide lists what NKTP collects, how to connect DCGM Exporter and
 NVSentinel, which GPU metrics to watch first, and how to check that they arrive.
 The commands need `kubectl` access to the cluster.
 
+> [!NOTE]
+> This guide is for exploring the GPU metrics that NKTP collects. It is not a
+> production-ready configuration of DCGM Exporter or NVSentinel. For production
+> settings, follow the documentation of each component.
+
 ## What NKTP collects
 
 A default installation collects these metrics on any cluster:
